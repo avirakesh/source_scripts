@@ -73,3 +73,39 @@ function mkcd() {
     mkdir -p "$1" && cd "$1"
 }
 
+# Convert Markdown to HTML with Pandoc, open it in the default browser,
+# and remove the temporary preview after a short delay.
+function mdview() {
+    if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
+        error "Usage: mdview <markdown_file>"
+        return 1
+    fi
+
+    local tmpdir
+    tmpdir="$(mktemp -d -t mdview)" || {
+        error "Could not create temporary directory."
+        return 1
+    }
+    local tmpfile="$tmpdir/preview.html"
+
+    if ! pandoc -s -f gfm -t html5 "$1" -o "$tmpfile"; then
+        error "Could not convert Markdown to HTML."
+        rm -f "$tmpfile"
+        rmdir "$tmpdir"
+        return 1
+    fi
+
+    case "$(uname -s)" in
+        Darwin)
+            open "$tmpfile"
+            ;;
+        *)
+            xdg-open "$tmpfile"
+            ;;
+    esac
+
+    sleep 2
+    rm -f "$tmpfile"
+    rmdir "$tmpdir"
+}
+
