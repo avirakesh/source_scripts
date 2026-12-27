@@ -73,8 +73,8 @@ function mkcd() {
     mkdir -p "$1" && cd "$1"
 }
 
-# Convert Markdown to HTML with Pandoc, open it in the default browser,
-# and remove the temporary preview after a short delay.
+# Convert Markdown to self-contained HTML with a dark Material 3 theme, open
+# it in the default browser, and remove the temporary preview after a delay.
 function mdview() {
     if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
         error "Usage: mdview <markdown_file>"
@@ -87,8 +87,13 @@ function mdview() {
         return 1
     }
     local tmpfile="$tmpdir/preview.html"
+    local markdown_dir
+    markdown_dir="$(dirname "$1")"
 
-    if ! pandoc -s -f gfm -t html5 "$1" -o "$tmpfile"; then
+    if ! pandoc -s -f gfm -t html5 --embed-resources \
+        --syntax-highlighting=breezedark \
+        --resource-path="$markdown_dir" \
+        --css="$UTIL_DIR/mdview/mdview_dark.css" "$1" -o "$tmpfile"; then
         error "Could not convert Markdown to HTML."
         rm -f "$tmpfile"
         rmdir "$tmpdir"
