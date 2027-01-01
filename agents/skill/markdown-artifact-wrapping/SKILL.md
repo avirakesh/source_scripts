@@ -16,3 +16,19 @@ When creating or editing a Markdown artifact, whether in a file or a response:
 4. **Review your output** before finishing and wrap any newly created or
    changed prose lines that exceed 100 characters when a safe wrapping
    point exists.
+
+## Optional Pandoc wrapping
+
+If `pandoc` is available as a tool, you can use it to automatically wrap lines
+to 100 characters, for example:
+
+```sh
+pandoc file.md -t gfm --standalone --wrap=auto --columns=100 -o file.md
+```
+
+Include `--standalone` to preserve YAML frontmatter when the document has any.
+
+**Caveat:** Pandoc rewrites and may normalize the entire document, including
+unrelated existing content. For existing artifacts, use it only when the
+resulting diff contains only the intended changes; otherwise wrap manually.
+Review the result before keeping the changes.
